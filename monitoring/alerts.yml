@@ -1,0 +1,18 @@
+groups:
+  - name: web-app
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{job="telemetry-app",status_code=~"5.."}[1m]))
+            / sum(rate(http_requests_total{job="telemetry-app"}[1m]))
+            > 0.05
+          )
+          and
+          sum(increase(http_requests_total{job="telemetry-app"}[1m])) >= 10
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 5% of application requests return HTTP 5xx
+          description: Check which route is returning 5xx, then inspect its ERROR logs by correlation ID.
